@@ -1,0 +1,60 @@
+name: Unzip Windows 11 Lock Screen and Build APK
+
+on:
+  push:
+    paths:
+      - 'windows11-lockscreen-system-companion.zip'
+      - '.github/workflows/unzip-lockscreen.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract uploaded ZIP
+        run: |
+          test -f windows11-lockscreen-system-companion.zip
+          mkdir -p android-lockscreen
+          unzip -o windows11-lockscreen-system-companion.zip -d android-lockscreen
+          test -f android-lockscreen/settings.gradle
+          test -f android-lockscreen/app/build.gradle
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-lockscreen
+          if ! git diff --cached --quiet; then
+            git commit -m "Automatically extract Windows 11 Lock Screen Android project"
+            git push
+          fi
+
+      - name: Build APK
+        working-directory: android-lockscreen
+        run: gradle assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows11-LockScreen-APK
+          path: android-lockscreen/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
