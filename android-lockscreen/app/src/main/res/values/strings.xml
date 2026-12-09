@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Windows 11 Lock Screen</string>
+    <string name="admin_description">앱의 잠금 버튼을 눌렀을 때 Android의 공식 잠금 기능을 실행하는 데 사용합니다.</string>
+</resources>
